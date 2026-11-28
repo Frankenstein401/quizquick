@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drilling Soal PAI — Mode Quizizz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Quicksand', 'system-ui', 'sans-serif'],
+            arabic: ['Amiri', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 20% 0%, #5b2169 0%, #2b0f3a 45%, #16071f 100%);
+      min-height: 100vh;
+    }
+    .arabic-text {
+      direction: rtl;
+      font-family: 'Amiri', serif;
+      line-height: 2.35;
+    }
+    .arabic-text u {
+      text-decoration-color: #fbbf24;
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 8px;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slideUp {
+      0% { transform: translateY(100%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.22s ease-out; }
+    .animate-slide-up { animation: slideUp 0.22s ease-out; }
+  </style>
+</head>
+<body class="text-white antialiased selection:bg-fuchsia-500 selection:text-white">
+  <div class="max-w-4xl mx-auto px-4 py-6 pb-32">
+
+    <!-- MENU SCREEN -->
+    <section id="menu-screen" class="animate-pop">
+      <div class="text-center mb-8 pt-4">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-fuchsia-200 text-xs font-bold tracking-wider uppercase mb-3">
+          ⚡ Mode Drilling • Tanpa Timer
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+          Drilling Soal <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-fuchsia-400">PAI Kelas XII</span>
+        </h1>
+        <p class="text-purple-200/80 mt-2 text-sm sm:text-base">
+          Pilih bab untuk latihan atau gas semua bab sekaligus.
+        </p>
+      </div>
+
+      <!-- Shuffle Toggle -->
+      <div class="flex items-center justify-between bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3.5 mb-5">
+        <div>
+          <p class="font-bold text-sm">Acak Urutan Soal</p>
+          <p class="text-xs text-purple-200/70">Biar gak hafal posisi nomor soal</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="shuffle-toggle" class="sr-only peer" />
+          <div class="w-12 h-7 bg-white/20 rounded-full peer peer-checked:bg-emerald-500 transition after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+        </label>
+      </div>
+
+      <!-- Chapter Cards -->
+      <div id="chapter-list" class="grid gap-3 mb-6"></div>
+
+      <!-- Play All CTA -->
+      <button id="btn-all-chapters" class="w-full py-4 px-6 rounded-2xl font-bold text-lg bg-gradient-to-r from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500 border-b-4 border-purple-900 active:border-b-0 active:translate-y-1 transition shadow-xl shadow-fuchsia-950/50 cursor-pointer">
+        🚀 Kerjakan Semua Bab
+      </button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quiz-screen" class="hidden">
+      <!-- Top HUD -->
+      <div class="flex items-center justify-between gap-2 bg-black/35 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2.5 mb-3">
+        <button id="btn-back-menu" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold transition cursor-pointer">
+          ✕ Menu
+        </button>
+
+        <div id="quiz-chapter-title" class="text-xs sm:text-sm font-semibold text-purple-200 truncate max-w-[160px] sm:max-w-xs"></div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="streak-badge" class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold">
+            🔥 0
+          </span>
+          <span id="quiz-counter" class="px-2.5 py-1 rounded-xl bg-white/10 text-xs sm:text-sm font-bold">
+            1 / 10
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="h-2.5 bg-black/40 rounded-full overflow-hidden mb-5 border border-white/10">
+        <div id="progress-fill" class="h-full w-0 bg-gradient-to-r from-amber-400 via-fuchsia-500 to-cyan-400 transition-all duration-300 rounded-full"></div>
+      </div>
+
+      <!-- Question Stage -->
+      <div class="bg-[#1b0926]/85 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl mb-5 animate-pop">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span id="question-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/30">
+            Pilihan Ganda
+          </span>
+          <span id="score-live" class="text-xs sm:text-sm font-bold text-emerald-300">
+            Benar: 0
+          </span>
+        </div>
+
+        <p id="question-text" class="text-base sm:text-lg font-semibold leading-relaxed text-white whitespace-pre-line"></p>
+
+        <div id="question-arabic" class="hidden arabic-text text-right text-2xl sm:text-3xl bg-black/35 border border-white/10 rounded-2xl px-5 py-4 mt-4 text-amber-50"></div>
+
+        <div id="question-table" class="hidden overflow-x-auto mt-4"></div>
+
+        <ol id="question-statements" class="hidden list-decimal list-inside space-y-1.5 mt-4 bg-white/5 rounded-2xl p-4 text-sm sm:text-base text-purple-100"></ol>
+
+        <p id="question-prompt" class="hidden mt-4 text-base sm:text-lg font-semibold text-purple-100"></p>
+      </div>
+
+      <!-- Options Grid -->
+      <div id="options-list" class="grid gap-3"></div>
+
+      <!-- Check Button (PG Kompleks) -->
+      <div id="complex-actions" class="hidden mt-5 flex justify-end">
+        <button id="btn-check" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-bold text-base bg-amber-400 hover:bg-amber-300 text-slate-950 border-b-4 border-amber-600 active:border-b-0 active:translate-y-1 transition cursor-pointer shadow-lg">
+          Cek Jawaban ✓
+        </button>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="result-screen" class="hidden animate-pop">
+      <div class="bg-[#1b0926]/90 backdrop-blur-md border border-white/15 rounded-3xl p-7 sm:p-10 text-center shadow-2xl">
+        <div id="result-emoji" class="text-5xl mb-3">🏆</div>
+        <p id="result-title" class="text-purple-200 font-semibold text-sm sm:text-base mb-2"></p>
+        <div id="result-percent" class="text-5xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-cyan-300 mb-4">
+          0%
+        </div>
+
+        <!-- Accuracy Bar -->
+        <div class="max-w-sm mx-auto h-3 bg-white/10 rounded-full overflow-hidden mb-6">
+          <div id="result-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-500"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8">
+          <div class="bg-emerald-500/15 border border-emerald-400/25 rounded-2xl p-3">
+            <div id="stat-correct" class="text-2xl font-bold text-emerald-300">0</div>
+            <div class="text-xs text-emerald-100/80 font-semibold">Benar</div>
+          </div>
+          <div class="bg-rose-500/15 border border-rose-400/25 rounded-2xl p-3">
+            <div id="stat-wrong" class="text-2xl font-bold text-rose-300">0</div>
+            <div class="text-xs text-rose-100/80 font-semibold">Salah</div>
+          </div>
+          <div class="bg-amber-500/15 border border-amber-400/25 rounded-2xl p-3">
+            <div id="stat-streak" class="text-2xl font-bold text-amber-300">0</div>
+            <div class="text-xs text-amber-100/80 font-semibold">Max Streak</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 max-w-xs mx-auto">
+          <button id="btn-retry-wrong" class="hidden w-full py-3.5 px-5 rounded-2xl font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 border-b-4 border-amber-600 active:border-b-0 active:translate-y-1 transition cursor-pointer">
+            🔁 Ulangi Soal yang Salah
+          </button>
+          <button id="btn-retry-all" class="w-full py-3.5 px-5 rounded-2xl font-bold bg-fuchsia-500 hover:bg-fuchsia-400 text-white border-b-4 border-fuchsia-800 active:border-b-0 active:translate-y-1 transition cursor-pointer">
+            ▶ Main Lagi
+          </button>
+          <button id="btn-result-menu" class="w-full py-3 px-5 rounded-2xl font-bold bg-white/10 hover:bg-white/20 text-purple-100 transition cursor-pointer">
+            Kembali ke Menu
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM FEEDBACK BAR (QUIZIZZ STYLE) -->
+  <div id="feedback-bar" class="hidden fixed bottom-0 left-0 right-0 z-50 animate-slide-up">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-center sm:text-left">
+        <p id="feedback-title" class="font-bold text-lg"></p>
+        <p id="feedback-sub" class="text-sm opacity-90"></p>
+      </div>
+      <button id="btn-next" class="w-full sm:w-auto px-7 py-3 rounded-2xl font-bold bg-white text-slate-900 hover:bg-slate-100 border-b-4 border-slate-300 active:border-b-0 active:translate-y-0.5 transition cursor-pointer shadow-lg">
+        Lanjut →
+      </button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
