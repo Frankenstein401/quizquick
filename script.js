@@ -1,21 +1,12 @@
 const LETTERS = ["A", "B", "C", "D", "E", "F", "G"];
 
-// Palet kartu 3D warna-warni ala Quizizz
-const OPTION_THEMES = [
-  "bg-[#2f6dae] hover:bg-[#3a7ec4] border-[#1d4875]",
-  "bg-[#22969f] hover:bg-[#2ab0ba] border-[#156268]",
-  "bg-[#d99116] hover:bg-[#eb9f1d] border-[#966109]",
-  "bg-[#c94763] hover:bg-[#db5370] border-[#8c2b40]",
-  "bg-[#7b42bc] hover:bg-[#8d52d1] border-[#522882]"
-];
-
-const CHAPTER_ACCENTS = [
-  "from-sky-500 to-blue-600",
-  "from-emerald-500 to-teal-600",
-  "from-amber-500 to-orange-600",
-  "from-rose-500 to-pink-600",
-  "from-violet-500 to-purple-600"
-];
+const ICONS = {
+  check: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
+  x: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`,
+  checkCircle: `<svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+  xCircle: `<svg class="w-5 h-5 text-red-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+  chevronRight: `<svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`
+};
 
 const screens = {
   menu: document.getElementById("menu-screen"),
@@ -27,10 +18,12 @@ const els = {
   chapterList: document.getElementById("chapter-list"),
   shuffleToggle: document.getElementById("shuffle-toggle"),
   btnAllChapters: document.getElementById("btn-all-chapters"),
+  btnAllLabel: document.getElementById("btn-all-label"),
   btnBackMenu: document.getElementById("btn-back-menu"),
   quizChapterTitle: document.getElementById("quiz-chapter-title"),
   quizCounter: document.getElementById("quiz-counter"),
   streakBadge: document.getElementById("streak-badge"),
+  streakText: document.getElementById("streak-text"),
   progressFill: document.getElementById("progress-fill"),
   questionBadge: document.getElementById("question-badge"),
   scoreLive: document.getElementById("score-live"),
@@ -40,20 +33,23 @@ const els = {
   questionStatements: document.getElementById("question-statements"),
   questionPrompt: document.getElementById("question-prompt"),
   optionsList: document.getElementById("options-list"),
-  complexActions: document.getElementById("complex-actions"),
+  complexDock: document.getElementById("complex-dock"),
   btnCheck: document.getElementById("btn-check"),
   feedbackBar: document.getElementById("feedback-bar"),
+  feedbackIcon: document.getElementById("feedback-icon"),
   feedbackTitle: document.getElementById("feedback-title"),
   feedbackSub: document.getElementById("feedback-sub"),
   btnNext: document.getElementById("btn-next"),
-  resultEmoji: document.getElementById("result-emoji"),
+  btnNextLabel: document.getElementById("btn-next-label"),
   resultTitle: document.getElementById("result-title"),
   resultPercent: document.getElementById("result-percent"),
+  resultDetail: document.getElementById("result-detail"),
   resultBar: document.getElementById("result-bar"),
   statCorrect: document.getElementById("stat-correct"),
   statWrong: document.getElementById("stat-wrong"),
   statStreak: document.getElementById("stat-streak"),
   btnRetryWrong: document.getElementById("btn-retry-wrong"),
+  btnRetryWrongLabel: document.getElementById("btn-retry-wrong-label"),
   btnRetryAll: document.getElementById("btn-retry-all"),
   btnResultMenu: document.getElementById("btn-result-menu")
 };
@@ -76,7 +72,8 @@ function showScreen(name) {
     el.classList.toggle("hidden", key !== name);
   });
   els.feedbackBar.classList.add("hidden");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  els.complexDock.classList.add("hidden");
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function shuffle(arr) {
@@ -92,31 +89,29 @@ function renderMenu() {
   els.chapterList.innerHTML = "";
   let totalQuestions = 0;
 
-  QUIZ_DATA.forEach((chapter, idx) => {
+  QUIZ_DATA.forEach((chapter) => {
     totalQuestions += chapter.questions.length;
-    const accent = CHAPTER_ACCENTS[idx % CHAPTER_ACCENTS.length];
+    const cleanTitle = chapter.title.replace(/^Bab\s*\d+\s*:\s*/i, "");
     const btn = document.createElement("button");
     btn.className =
-      "group flex items-center justify-between gap-4 w-full text-left bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 hover:border-fuchsia-400/60 p-4 rounded-2xl transition cursor-pointer shadow-lg";
+      "w-full text-left bg-white border border-zinc-200 hover:border-zinc-400 active:bg-zinc-50 rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 transition touch-manipulation cursor-pointer";
     btn.innerHTML = `
       <div class="flex items-center gap-3.5 min-w-0">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${accent} flex items-center justify-center font-bold text-lg shrink-0 shadow-md">
+        <span class="w-9 h-9 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-800 font-bold text-sm flex items-center justify-center shrink-0">
           ${chapter.id}
-        </div>
+        </span>
         <div class="min-w-0">
-          <h3 class="font-bold text-base text-white group-hover:text-amber-200 transition truncate">${chapter.title}</h3>
-          <p class="text-xs text-purple-200/75">${chapter.questions.length} soal latihan</p>
+          <p class="font-semibold text-sm sm:text-[15px] text-zinc-900 leading-snug">${cleanTitle}</p>
+          <p class="text-xs text-zinc-500 mt-0.5">${chapter.questions.length} soal</p>
         </div>
       </div>
-      <span class="px-3 py-1.5 rounded-xl bg-white/10 group-hover:bg-fuchsia-500 text-xs font-bold shrink-0 transition">
-        Mulai ▶
-      </span>
+      ${ICONS.chevronRight}
     `;
     btn.addEventListener("click", () => startQuiz(chapter.title, chapter.questions));
     els.chapterList.appendChild(btn);
   });
 
-  els.btnAllChapters.textContent = `🚀 Kerjakan Semua Bab (${totalQuestions} Soal)`;
+  els.btnAllLabel.textContent = `Kerjakan Semua Bab (${totalQuestions} Soal)`;
 }
 
 function startQuiz(title, questionPool) {
@@ -146,21 +141,26 @@ function renderQuestion() {
   state.selected.clear();
   state.answered = false;
 
-  els.quizCounter.textContent = `${state.currentIndex + 1} / ${state.questions.length}`;
-  els.streakBadge.textContent = `🔥 ${state.streak}`;
+  els.quizCounter.textContent = `${state.currentIndex + 1}/${state.questions.length}`;
   els.progressFill.style.width = `${(state.currentIndex / state.questions.length) * 100}%`;
-  els.scoreLive.textContent = `Benar: ${state.score}`;
+  els.scoreLive.textContent = `${state.score} benar`;
+
+  if (state.streak >= 2) {
+    els.streakText.textContent = `${state.streak} beruntun`;
+    els.streakBadge.classList.remove("hidden");
+  } else {
+    els.streakBadge.classList.add("hidden");
+  }
 
   els.questionBadge.textContent = isComplex
-    ? `PG Kompleks • Pilih ${q.answer.length} jawaban`
+    ? `PG Kompleks - Pilih ${q.answer.length} jawaban`
     : "Pilihan Ganda";
   els.questionBadge.className = isComplex
-    ? "px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-400/40"
-    : "px-3 py-1 rounded-full text-xs font-bold bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/30";
+    ? "text-xs font-semibold uppercase tracking-wider text-amber-700"
+    : "text-xs font-semibold uppercase tracking-wider text-zinc-500";
 
   els.questionText.textContent = q.question || "";
 
-  // Arabic block
   if (q.arabic) {
     els.questionArabic.innerHTML = q.arabic;
     els.questionArabic.classList.remove("hidden");
@@ -168,32 +168,30 @@ function renderQuestion() {
     els.questionArabic.classList.add("hidden");
   }
 
-  // Table block
   if (q.table) {
     const arabicCols = new Set(q.table.arabicCols || []);
-    const thead = `<thead><tr class="bg-white/10 text-purple-100">${q.table.headers
-      .map((h) => `<th class="border border-white/15 px-3 py-2.5 text-left font-bold">${h}</th>`)
+    const thead = `<thead><tr class="bg-zinc-50 text-zinc-600">${q.table.headers
+      .map((h) => `<th class="border border-zinc-200 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider">${h}</th>`)
       .join("")}</tr></thead>`;
     const tbody = `<tbody>${q.table.rows
       .map(
         (row) =>
-          `<tr class="odd:bg-white/[0.03]">${row
+          `<tr>${row
             .map(
               (cell, idx) =>
-                `<td class="border border-white/15 px-3 py-2.5 ${
-                  arabicCols.has(idx) ? "arabic-text text-right text-xl text-amber-50" : "text-sm sm:text-base"
+                `<td class="border border-zinc-200 px-3 py-2 ${
+                  arabicCols.has(idx) ? "arabic-text text-right text-xl text-zinc-900" : "text-sm text-zinc-800"
                 }">${cell}</td>`
             )
             .join("")}</tr>`
       )
       .join("")}</tbody>`;
-    els.questionTable.innerHTML = `<table class="w-full border-collapse rounded-xl overflow-hidden">${thead}${tbody}</table>`;
+    els.questionTable.innerHTML = `<table class="w-full border-collapse">${thead}${tbody}</table>`;
     els.questionTable.classList.remove("hidden");
   } else {
     els.questionTable.classList.add("hidden");
   }
 
-  // Statements block
   if (q.statements && q.statements.length) {
     els.questionStatements.innerHTML = q.statements.map((s) => `<li>${s}</li>`).join("");
     els.questionStatements.classList.remove("hidden");
@@ -201,7 +199,6 @@ function renderQuestion() {
     els.questionStatements.classList.add("hidden");
   }
 
-  // Prompt block
   if (q.prompt) {
     els.questionPrompt.textContent = q.prompt;
     els.questionPrompt.classList.remove("hidden");
@@ -209,32 +206,28 @@ function renderQuestion() {
     els.questionPrompt.classList.add("hidden");
   }
 
-  // Auto 2-column grid ala Quizizz jika semua opsi ringkas, 1-column jika panjang
-  const allShort = q.options.every((o) => o.length <= 42);
-  els.optionsList.className = allShort
-    ? "grid grid-cols-1 sm:grid-cols-2 gap-3"
-    : "grid grid-cols-1 gap-3";
-
   els.optionsList.innerHTML = "";
   q.options.forEach((opt, idx) => {
-    const theme = OPTION_THEMES[idx % OPTION_THEMES.length];
     const btn = document.createElement("button");
     btn.dataset.index = idx;
-    btn.className = `option-btn group flex items-center gap-3.5 w-full text-left text-white font-semibold px-4 py-3.5 rounded-2xl border-b-4 active:border-b-0 active:translate-y-0.5 transition duration-150 cursor-pointer shadow-lg ${theme}`;
+    btn.className =
+      "option-btn w-full min-h-[54px] text-left bg-white border border-zinc-200 border-b-2 border-b-zinc-300 hover:border-zinc-400 active:translate-y-[1px] active:border-b rounded-xl px-3.5 py-3 flex items-center gap-3 transition touch-manipulation cursor-pointer";
     btn.innerHTML = `
-      <span class="option-key w-9 h-9 rounded-xl bg-black/25 flex items-center justify-center font-bold text-sm shrink-0">
+      <span class="option-key w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-200 text-zinc-700 font-bold text-xs flex items-center justify-center shrink-0">
         ${LETTERS[idx] || idx + 1}
       </span>
-      <span class="flex-1 ${q.optionsArabic ? "arabic-text text-right text-2xl font-normal" : "text-sm sm:text-base leading-snug"}">
+      <span class="flex-1 ${q.optionsArabic ? "arabic-text text-right text-2xl text-zinc-900" : "text-[14.5px] sm:text-[15px] text-zinc-800 leading-snug"}">
         ${opt}
       </span>
+      <span class="option-mark shrink-0 hidden"></span>
     `;
     btn.addEventListener("click", () => handleOptionClick(idx, isComplex));
     els.optionsList.appendChild(btn);
   });
 
   els.feedbackBar.classList.add("hidden");
-  els.complexActions.classList.toggle("hidden", !isComplex);
+  els.complexDock.classList.toggle("hidden", !isComplex);
+  els.btnCheck.disabled = true;
 }
 
 function handleOptionClick(idx, isComplex) {
@@ -248,13 +241,27 @@ function handleOptionClick(idx, isComplex) {
   }
 
   const btn = els.optionsList.querySelector(`[data-index="${idx}"]`);
+  const key = btn.querySelector(".option-key");
+  const mark = btn.querySelector(".option-mark");
+
   if (state.selected.has(idx)) {
     state.selected.delete(idx);
-    btn.classList.remove("ring-4", "ring-white", "scale-[1.01]");
+    btn.classList.remove("bg-teal-50", "border-teal-700", "border-b-teal-800");
+    btn.classList.add("bg-white", "border-zinc-200", "border-b-zinc-300");
+    key.classList.remove("bg-teal-700", "text-white", "border-teal-700");
+    key.classList.add("bg-zinc-100", "text-zinc-700", "border-zinc-200");
+    mark.classList.add("hidden");
   } else {
     state.selected.add(idx);
-    btn.classList.add("ring-4", "ring-white", "scale-[1.01]");
+    btn.classList.remove("bg-white", "border-zinc-200", "border-b-zinc-300");
+    btn.classList.add("bg-teal-50", "border-teal-700", "border-b-teal-800");
+    key.classList.remove("bg-zinc-100", "text-zinc-700", "border-zinc-200");
+    key.classList.add("bg-teal-700", "text-white", "border-teal-700");
+    mark.innerHTML = ICONS.check;
+    mark.className = "option-mark text-teal-700 shrink-0";
   }
+
+  els.btnCheck.disabled = state.selected.size === 0;
 }
 
 function gradeCurrentQuestion() {
@@ -270,17 +277,28 @@ function gradeCurrentQuestion() {
   const optionBtns = els.optionsList.querySelectorAll(".option-btn");
   optionBtns.forEach((btn) => {
     const idx = Number(btn.dataset.index);
+    const key = btn.querySelector(".option-key");
+    const mark = btn.querySelector(".option-mark");
+
     btn.disabled = true;
-    btn.classList.remove("ring-4", "ring-white", "scale-[1.01]", "cursor-pointer");
+    btn.classList.remove("cursor-pointer", "hover:border-zinc-400", "active:translate-y-[1px]");
 
     if (correctSet.has(idx)) {
       btn.className =
-        "option-btn flex items-center gap-3.5 w-full text-left text-white font-bold px-4 py-3.5 rounded-2xl border-b-4 bg-emerald-500 border-emerald-700 ring-2 ring-emerald-200 shadow-lg shadow-emerald-950/50 transition";
+        "option-btn w-full min-h-[54px] text-left bg-emerald-50 border-2 border-emerald-600 rounded-xl px-3.5 py-3 flex items-center gap-3";
+      key.className =
+        "option-key w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0";
+      mark.innerHTML = ICONS.check;
+      mark.className = "option-mark text-emerald-700 shrink-0";
     } else if (state.selected.has(idx)) {
       btn.className =
-        "option-btn flex items-center gap-3.5 w-full text-left text-white font-semibold px-4 py-3.5 rounded-2xl border-b-4 bg-rose-600 border-rose-800 ring-2 ring-rose-200 transition";
+        "option-btn w-full min-h-[54px] text-left bg-red-50 border-2 border-red-600 rounded-xl px-3.5 py-3 flex items-center gap-3";
+      key.className =
+        "option-key w-8 h-8 rounded-lg bg-red-600 text-white font-bold text-xs flex items-center justify-center shrink-0";
+      mark.innerHTML = ICONS.x;
+      mark.className = "option-mark text-red-600 shrink-0";
     } else {
-      btn.classList.add("opacity-35", "saturate-50");
+      btn.classList.add("opacity-45");
     }
   });
 
@@ -290,27 +308,36 @@ function gradeCurrentQuestion() {
     state.score++;
     state.streak++;
     state.maxStreak = Math.max(state.maxStreak, state.streak);
-    els.scoreLive.textContent = `Benar: ${state.score}`;
-    els.streakBadge.textContent = `🔥 ${state.streak}`;
+    els.scoreLive.textContent = `${state.score} benar`;
 
     els.feedbackBar.className =
-      "fixed bottom-0 left-0 right-0 z-50 bg-emerald-600 border-t-4 border-emerald-400 text-white shadow-2xl animate-slide-up";
-    els.feedbackTitle.textContent = state.streak >= 3 ? `🔥 Benar! Streak ${state.streak}x` : "✅ Benar!";
-    els.feedbackSub.textContent = "Mantap, lanjut ke soal berikutnya.";
+      "fixed bottom-0 left-0 right-0 z-40 bg-emerald-50 border-t border-emerald-200";
+    els.feedbackIcon.innerHTML = ICONS.checkCircle;
+    els.feedbackTitle.className = "font-bold text-base leading-tight text-emerald-900";
+    els.feedbackTitle.textContent = "Benar";
+    els.feedbackSub.className = "text-xs sm:text-sm text-emerald-700 mt-0.5";
+    els.feedbackSub.textContent =
+      state.streak >= 3 ? `${state.streak} jawaban benar berturut-turut.` : "Jawaban kamu tepat.";
+    els.btnNext.className =
+      "w-full py-3.5 rounded-xl font-semibold text-sm sm:text-base bg-emerald-700 hover:bg-emerald-800 text-white active:scale-[0.99] transition touch-manipulation cursor-pointer flex items-center justify-center gap-2";
   } else {
     state.streak = 0;
     state.wrongQuestions.push(q);
-    els.streakBadge.textContent = `🔥 0`;
 
     els.feedbackBar.className =
-      "fixed bottom-0 left-0 right-0 z-50 bg-rose-600 border-t-4 border-rose-400 text-white shadow-2xl animate-slide-up";
-    els.feedbackTitle.textContent = "❌ Kurang Tepat";
+      "fixed bottom-0 left-0 right-0 z-40 bg-red-50 border-t border-red-200";
+    els.feedbackIcon.innerHTML = ICONS.xCircle;
+    els.feedbackTitle.className = "font-bold text-base leading-tight text-red-900";
+    els.feedbackTitle.textContent = "Kurang tepat";
+    els.feedbackSub.className = "text-xs sm:text-sm text-red-700 mt-0.5";
     els.feedbackSub.textContent = `Kunci jawaban: ${correctLetters}`;
+    els.btnNext.className =
+      "w-full py-3.5 rounded-xl font-semibold text-sm sm:text-base bg-red-700 hover:bg-red-800 text-white active:scale-[0.99] transition touch-manipulation cursor-pointer flex items-center justify-center gap-2";
   }
 
-  els.complexActions.classList.add("hidden");
-  els.btnNext.textContent =
-    state.currentIndex === state.questions.length - 1 ? "Lihat Hasil 🏆" : "Soal Berikutnya →";
+  els.complexDock.classList.add("hidden");
+  els.btnNextLabel.textContent =
+    state.currentIndex === state.questions.length - 1 ? "Lihat Hasil" : "Soal Berikutnya";
   els.feedbackBar.classList.remove("hidden");
 }
 
@@ -322,15 +349,14 @@ function showResult() {
   els.progressFill.style.width = "100%";
   els.resultTitle.textContent = state.title;
   els.resultPercent.textContent = `${percent}%`;
+  els.resultDetail.textContent = `${state.score} dari ${total} soal benar`;
   els.resultBar.style.width = `${percent}%`;
   els.statCorrect.textContent = state.score;
   els.statWrong.textContent = wrong;
   els.statStreak.textContent = state.maxStreak;
 
-  els.resultEmoji.textContent = percent >= 90 ? "🏆" : percent >= 70 ? "🔥" : "💪";
-
   if (state.wrongQuestions.length > 0) {
-    els.btnRetryWrong.textContent = `🔁 Ulangi Soal yang Salah (${state.wrongQuestions.length})`;
+    els.btnRetryWrongLabel.textContent = `Ulangi Soal yang Salah (${state.wrongQuestions.length})`;
     els.btnRetryWrong.classList.remove("hidden");
   } else {
     els.btnRetryWrong.classList.add("hidden");
@@ -353,7 +379,7 @@ els.btnNext.addEventListener("click", () => {
   if (state.currentIndex < state.questions.length - 1) {
     state.currentIndex++;
     renderQuestion();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   } else {
     showResult();
   }
